@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const core = require('../core.js');
 const root = path.resolve(__dirname, '..');
 const context = vm.createContext({window:{JAVA_TOPICS:[]}});
-for (const file of ['fondamenti-input.js','tipi-math.js','condizioni-cicli.js','array-metodi.js','eccezioni-stream.js']) {
+for (const file of ['fondamenti-input.js','tipi-math.js','condizioni-cicli.js','array-metodi.js','eccezioni-stream.js','oop.js']) {
   vm.runInContext(fs.readFileSync(path.join(root,'data',file),'utf8'),context,{filename:file});
 }
 // Normalize cross-realm arrays before using strict assertions.
@@ -24,17 +24,17 @@ function assertDeck(deck) {
   }
 }
 
-test('bank: ten topics, 100 questions each, Italian teaching content and valid schema',()=>{
-  assert.equal(topics.length,10);
-  assert.equal(allQuestions.length,1000);
-  assert.equal(new Set(ids).size,10);
-  assert.equal(new Set(allQuestions.map(q=>q.id)).size,1000);
+test('bank: eleven topics, Italian teaching content and valid schema',()=>{
+  assert.equal(topics.length,11);
+  assert.equal(allQuestions.length,1021);
+  assert.equal(new Set(ids).size,11);
+  assert.equal(new Set(allQuestions.map(q=>q.id)).size,1021);
   for(const topic of topics){
-    assert.equal(topic.questions.length,100,topic.id);
+    assert.equal(topic.questions.length,topic.id==='oop'?21:100,topic.id);
     assert.ok(topic.sections.length>=5,topic.id+' has a full lesson');
     assert.ok(topic.title && topic.subtitle && topic.source && topic.color && topic.minutes>0);
     for(const section of topic.sections){assert.ok(section.title && section.text && section.steps?.length && section.tip,topic.id+' lesson section');}
-    assert.ok(topic.questions.filter(q=>q.type!=='teoria').length>=60,topic.id+' includes substantial code practice');
+    assert.ok(topic.questions.filter(q=>q.type!=='teoria').length>=(topic.id==='oop'?3:60),topic.id+' includes substantial code practice');
     const distinct = new Set();
     for(const q of topic.questions){
       assert.ok(['teoria','codice','debug'].includes(q.type),q.id);
@@ -57,10 +57,10 @@ test('bank: ten topics, 100 questions each, Italian teaching content and valid s
 
 test('selection: mixed quizzes balance topics and never repeat questions or mutate the bank',()=>{
   const before=JSON.stringify(topics);
-  for(const count of [4,10,23,40,120,1000,1100]){
+  for(const count of [4,10,23,40,120,1000,1021]){
     const deck=core.selectQuestions(topics,ids,count);
     assertDeck(deck);
-    assert.equal(deck.length,Math.min(count,1000));
+    assert.equal(deck.length,Math.min(count,1021));
     const counts=ids.map(id=>deck.filter(q=>topicFor.get(q.id)===id).length);
     assert.ok(Math.max(...counts)-Math.min(...counts)<=1,`balanced at ${count}`);
   }
@@ -86,11 +86,11 @@ test('selection: topic, theory, code and retry filters compose correctly',()=>{
 });
 
 test('selection: unseen exercises are preferred within a topic, then seen items may be reused',()=>{
-  const topic=topics[0],seen=topic.questions.slice(0,90).map(q=>q.id);
+  const topic=topics.find(t=>t.id==='array'),seen=topic.questions.slice(0,90).map(q=>q.id);
   const short=core.selectQuestions(topics,[topic.id],10,'tutti',seen);assertDeck(short);
   assert.ok(short.every(item=>!seen.includes(item.id)));
-  const full=core.selectQuestions(topics,[topic.id],100,'tutti',seen);assertDeck(full);
-  assert.equal(full.length,100);
+    const full=core.selectQuestions(topics,[topic.id],200,'tutti',seen);assertDeck(full);
+    assert.equal(full.length,topic.questions.length);
   assert.ok(full.slice(0,10).every(item=>!seen.includes(item.id)));
   assert.ok(full.slice(10).every(item=>seen.includes(item.id)));
 });

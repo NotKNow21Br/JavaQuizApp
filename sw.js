@@ -2,14 +2,14 @@
 'use strict';
 const APP_BASE = new URL('./', self.location.href);
 const CACHE_PREFIX = 'java-passo-passo-static-' + encodeURIComponent(APP_BASE.pathname) + '-';
-const CACHE_NAME = CACHE_PREFIX + '2026-10-26-pwa1';
+const CACHE_NAME = CACHE_PREFIX + '2026-12-13-oop1';
 const INDEX_URL = new URL('./index.html', APP_BASE).href;
 const FILES = [
   './', './index.html', './style.css', './app.js', './core.js', './pwa.js',
   './manifest.webmanifest', './favicon.svg', './apple-touch-icon.png',
   './icons/icon-192.png', './icons/icon-512.png',
   './data/fondamenti-input.js', './data/tipi-math.js', './data/condizioni-cicli.js',
-  './data/array-metodi.js', './data/eccezioni-stream.js',
+  './data/array-metodi.js', './data/eccezioni-stream.js', './data/oop.js',
   './materiali/JAVA-P1.pdf', './materiali/Java-P1-Riassunto.pdf'
 ];
 const PRECACHE_URLS = FILES.map(file => new URL(file, APP_BASE).href);

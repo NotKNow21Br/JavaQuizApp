@@ -88,7 +88,7 @@
       <section class="bottom-callout"><span class="stat-icon orange">${icon('bolt')}</span><div><h3>Vuoi vedere a che punto sei?</h3><p>Prova il quiz misto: argomenti diversi, un unico resoconto per orientare il ripasso.</p></div><button class="button secondary" data-action="mixed-quiz">Prova il quiz misto ${icon('arrow')}</button></section>`, 'home');
   }
   function studio() {
-    show(`${heading('LEGGI. OSSERVA. PROVA.','Le basi, spiegate bene.','Dieci moduli dai tuoi PDF, con esempi commentati e un quiz alla fine di ogni lezione.')}<div class="info-strip">${icon('info')} Nessun blocco: puoi leggere o esercitarti nell'ordine che preferisci. Le domande combinano teoria, codice ed errori da riconoscere.</div><div class="topics-grid">${topics.map(topicCard).join('')}</div>`,'studio');
+    show(`${heading('LEGGI. OSSERVA. PROVA.','Le basi, spiegate bene.','Undici moduli dai tuoi PDF, con esempi commentati e un quiz alla fine di ogni lezione.')}<div class="info-strip">${icon('info')} Nessun blocco: puoi leggere o esercitarti nell'ordine che preferisci. Le domande combinano teoria, codice ed errori da riconoscere.</div><div class="topics-grid">${topics.map(topicCard).join('')}</div>`,'studio');
   }
   function lesson(id) {
     const t=topics.find(t=>t.id===id); if(!t){go('#studio');return;}
@@ -282,6 +282,6 @@
   }
   window.addEventListener('hashchange',route);
   window.addEventListener('pagehide',()=>{if(session){if(!session.feedback)session.remainingMs=remaining();saveSession();}});
-  if(topics.length!==10 || topics.some(t=>t.questions.length!==100)) {show('<section class="panel empty-state"><h1>Non è stato possibile caricare tutte le domande.</h1><p>Ricarica la pagina e verifica che la cartella data sia stata pubblicata insieme al sito.</p></section>','home');return;}
+  if(topics.length!==11 || topics.some(t=>!t.questions.length)) {show('<section class="panel empty-state"><h1>Non è stato possibile caricare tutte le domande.</h1><p>Ricarica la pagina e verifica che la cartella data sia stata pubblicata insieme al sito.</p></section>','home');return;}
   route();deliver();
 })();

@@ -38,9 +38,10 @@ def run():
         context.route('https://discord.com/api/webhooks/**', mock_discord)
         page.goto(BASE)
         expect(page.locator('.topic-card')).to_have_count(3)
-        assert page.evaluate('window.JAVA_TOPICS.reduce((n,t)=>n+t.questions.length,0)') == 1000
+        assert page.evaluate('window.JAVA_TOPICS.length') == 11
+        assert page.evaluate('window.JAVA_TOPICS.reduce((n,t)=>n+t.questions.length,0)') == 1021
         page.screenshot(path='/tmp/java-desktop.png', full_page=True)
-        print('PASS dashboard: ten topics, 1000 questions')
+        print('PASS dashboard: eleven topics, 1021 questions')
 
         page.goto(BASE+'#studio')
         expect(page.locator('.topic-card')).to_have_count(10)

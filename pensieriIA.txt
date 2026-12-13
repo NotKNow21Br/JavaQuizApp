@@ -1,0 +1,76 @@
+================================================================================
+PENSIERI E PIANIFICAZIONE IA — Java, passo passo (JavaQuizApp)
+Ultimo aggiornamento: 2026-12-13
+================================================================================
+
+1. ANALISI DELLO STATO ATTUALE DEL SITO
+--------------------------------------------------------------------------------
+- Sito statico puro (HTML/CSS/JS vanilla + PWA) in italiano per lo studio di Java.
+- Struttura file principali:
+  * index.html : carica i file data/*.js dentro window.JAVA_TOPICS, poi core.js, app.js, pwa.js.
+  * core.js    : funzioni pure shuffle, selectQuestions, summarize (testabili con Node).
+  * app.js     : routing a hash (#home, #studio, #lezione/<id>, #quiz, #sessione, #progressi, #risultato/<id>, #materiali), timer, discord webhook fisso, download resoconto, gestione localStorage.
+  * style.css  : design responsive; .topics-grid usa 3 colonne desktop / 2 tablet / 1 telefono; .materials-grid usa 2 colonne desktop / 1 telefono.
+  * sw.js      : precache statico (FILES + CACHE_NAME) per funzionamento offline PWA.
+  * data/*.js  : 5 file con 2 moduli ciascuno = 10 moduli da 100 domande = 1.000 domande totali.
+    1) fondamenti-input.js  -> fondamenti, input
+    2) tipi-math.js         -> tipi, math
+    3) condizioni-cicli.js  -> condizioni, cicli
+    4) array-metodi.js      -> array, metodi (nota: "metodi" tratta solo basi su funzioni/static/passaggio per valore, NON OOP completa)
+    5) eccezioni-stream.js  -> eccezioni, stream
+- Punti rigidi scoperti nel codice:
+  * app.js riga 285: `if(topics.length!==10 || topics.some(t=>t.questions.length!==100))` -> bloccherebbe il sito se non aggiornato a 12!
+  * app.js riga 75: array di 10 icone per topicCard (`index%10`).
+  * app.js riga 91: testo "Dieci moduli dai tuoi PDF...".
+  * app.js riga 105: testo "Per coprire 10 argomenti scegli almeno 15 minuti." (Nota: 15 min = 12 domande -> con 12 moduli, 15 min continua a coprirli tutti!).
+  * app.js riga 185: sezione #materiali mostra solo 2 PDF (JAVA-P1.pdf e Java-P1-Riassunto.pdf); va aggiunto OOP_in_java.pdf.
+  * sw.js: precache lista statica FILES + CACHE_NAME da aggiornare.
+  * tests/core.test.js e tests/browser_test.py: asserzioni hardcoded su 10 argomenti e 1.000 domande.
+
+2. ANALISI DI OOP_in_java.pdf (31 slide - Prof. Della Vecchia) + ESEMPIO UTENTE
+--------------------------------------------------------------------------------
+Contenuti delle 31 slide:
+- Slide 1-3: OOP, modularita', "circuiti integrati software", information hiding, classe vs oggetto/istanza (es. Classe Gatto -> Duchessa, Minou, Matisse).
+- Slide 4-7: Dichiarazione classe, visibilita' (public, private, protected, package-private), package, dot notation per attributi e metodi (es. Persona, semplifica).
+- Slide 8: UML (diagramma classi: nome, -attributi, +metodi).
+- Slide 9-14: Metodi costruttori (stesso nome classe, nessun tipo di ritorno nemmeno void), costruttore di default implicito vs esplicito, overloading costruttori (Rettangolo), parametri vs attributi, parola chiave this, costruttore copia (Auto).
+- Slide 15-17: Accesso agli attributi private da costruttore e tramite metodi modificatori getter e setter.
+- Slide 18: Collegamento tra file, package e import.
+- Slide 19: Array di oggetti (Carta[] array = new Carta[5]; ciclo for con new Carta() e array[i].print()).
+- Slide 20: Polimorfismo statico (overloading) e dinamico (overriding).
+- Slide 21: Classi composte: ereditarieta' (is-a), associazione (usa), aggregazione (has-a debole: computer/monitor), composizione (has-a forte: auto/motore/gomme).
+- Slide 22-28: Ereditarieta' (superclasse/sottoclasse, Lavatrice/Elettrodomestico, Mezzi di trasporto, extends, ereditarieta' singola, Sportivo extends Persona, private vs protected nelle sottoclassi, super(...) e this, Studente extends Persona con @Override presenta()).
+- Slide 29-31: Ereditarieta' multipla / interfacce (interface, implements A, B, metodi default e risoluzione conflitti con A.super.stampa()), catena costruttori con super() automatico come prima istruzione.
+
+Esempio esplicito richiesto dall'utente sul Polimorfismo:
+- Gerarchia Animale -> Cane, Gatto con @Override faiVerso().
+- Nel main con Scanner: l'utente sceglie 1 o 2 (o altro), una variabile di tipo statico `Animale animaleScelto` viene istanziata a runtime con `new Cane()`, `new Gatto()` o `new Animale()`, e `animaleScelto.faiVerso()` esegue il metodo del tipo dinamico reale!
+- Esempio didatticamente perfetto per spiegare tipo statico vs tipo dinamico, upcasting, late/dynamic binding e perche' il compilatore non puo' sapere prima dell'esecuzione quale metodo partira'.
+
+Refusi/imprecisioni delle slide da correggere in Java 21 (come gia' fatto per JAVA-P1.pdf):
+1) Slide 7: `Int` / `Min` maiuscoli -> usare `int` e sintassi Java corretta.
+2) Slide 8: `:bool` in UML -> in Java il tipo e' `boolean`.
+3) Slide 14: La nota "In ogni classe c'e' il costruttore copia automatico" e' tipica del C++, NON di Java! In Java va scritto esplicitamente `public Auto(Auto altra)`.
+4) Slide 15: Il codice mostra `public String nome` mentre il testo parla di `private` -> correggere usando `private String nome` + `getNome()`.
+5) Slide 22: "ereditarieta' (composizione)" -> distinguere nettamente ereditarieta' (is-a) da composizione (has-a).
+6) Slide 23: "Ridurre l'accesso di un metodo ereditato" -> in Java un metodo overridden NON puo' ridurre la visibilita' rispetto alla superclasse (errore di compilazione).
+7) Slide 24: titolo con `:` (C++/C#) -> in Java si usa `extends`.
+8) Slide 28: mostrare `protected` o getter in Persona affinche' Studente compili senza errori.
+
+3. SCELTA PROGETTUALE PROPOSTA
+--------------------------------------------------------------------------------
+Creare `data/oop-polimorfismo.js` con 2 nuovi moduli (100 domande ciascuno = +200 domande -> totale 12 moduli, 1.200 domande):
+- Modulo 11 (`oop`): "OOP: classi, costruttori e incapsulamento" (7 sezioni + 100 domande)
+- Modulo 12 (`polimorfismo`): "Ereditarieta', interfacce e polimorfismo" (8 sezioni + 100 domande, includendo l'esempio Animale/Cane/Gatto/Scanner e ulteriori esempi pratici su overloading, overriding, upcasting, array polimorfi e interfacce).
+
+Vantaggi dei 2 moduli (totale 12):
+- Mantiene la convenzione di 2 moduli per file in `data/` e 100 domande per modulo.
+- Griglia desktop 3 colonne -> 12 card = 4 righe piene; griglia quiz 2 colonne -> 12 checkbox = 6 righe piene.
+- Quiz misto da 15 minuti = 12 domande -> copre ancora tutti i 12 moduli!
+- Copre in modo approfondito e non compresso tutte le 31 slide di OOP_in_java.pdf + polimorfismo avanzato.
+
+4. VERIFICA AMBIENTE LOCALE (2026-12-13)
+--------------------------------------------------------------------------------
+- Presenti: Python 3.12, Chrome, Edge.
+- Assenti nel PATH: node, javac/java, playwright.
+- I test automatici dopo l'implementazione useranno uno script di verifica Python/HTML+JS + test nel browser disponibile, oltre alla verifica dei comandi standard del repo (node --test / pytest-playwright) quando eseguiti in ambienti dotati di Node/Playwright.
